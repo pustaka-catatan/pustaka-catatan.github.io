@@ -430,7 +430,7 @@ namespace PustakaCatatan
         private static void SetupTrayIcon()
         {
             TrayIcon = new NotifyIcon();
-            TrayIcon.Icon = CreateAppIcon();
+            TrayIcon.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? CreateAppIcon();
             TrayIcon.Text = "Pustaka Catatan (Port " + ServerPort + ")";
             TrayIcon.Visible = true;
 

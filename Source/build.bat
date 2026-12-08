@@ -14,6 +14,7 @@ if not exist "%CSC%" (
 echo Membangun START.exe dari Source\Program.cs dan Source\index.html...
 
 "%CSC%" /nologo /target:winexe /optimize+ /utf8output ^
+    /win32icon:"%SCRIPT_DIR%app.ico" ^
     /r:System.dll ^
     /r:System.Core.dll ^
     /r:System.Drawing.dll ^

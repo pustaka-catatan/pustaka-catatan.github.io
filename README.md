@@ -24,7 +24,7 @@ Cukup download **satu file saja** (`START.exe`) untuk langsung menjalankan aplik
 - **Command Palette (`Ctrl+P`) & Pencarian Lanjutan (`Ctrl+K`)** — Lompat cepat antar catatan/perintah, filter `tag:nama` atau `#tag`, serta sorotan kata di dalam catatan.
 - **Keamanan Data Lokal** — Cegah `START.exe` berjalan ganda (*single-instance*), tempat sampah `Catatan/.trash/` yang bisa dipulihkan, simpan draf otomatis (*draft recovery*), dan sinkronisasi otomatis bila file `.md` diubah dari luar.
 - **Ramah Agen AI (`Catatan/AGENTS.md` & Tombol Salin Prompt AI)** — Berkas `AGENTS.md` otomatis dibuat di dalam folder `Catatan/`, plus tombol **Salin Prompt AI** di aplikasi untuk ditempel ke Terminal di folder proyek lain agar seluruh catatan proyek (seperti `PRD.md` dan catatan pengembangan) merujuk ke lokasi folder `Catatan/` aplikasi ini.
-- **Cetak PDF & Backup `.zip`** — Tombol **Cetak** di setiap kartu dengan tata letak cetak rapi serta unduh seluruh catatan & gambar dalam satu berkas `.zip`.
+- **Cetak PDF & Backup `.zip`** — Tombol **Cetak** di setiap kartu dengan tata letak cetak rapi serta unduh `START.exe`, seluruh catatan, dan gambar dalam satu berkas `.zip` siap pakai di komputer lain.
 
 ## Landing Page & Source Code
 

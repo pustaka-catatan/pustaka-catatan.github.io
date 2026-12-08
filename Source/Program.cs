@@ -1304,10 +1304,45 @@ namespace PustakaCatatan
             }
         }
 
+        private static byte[] ReadFileSharedBytes(string path)
+        {
+            using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (MemoryStream ms = new MemoryStream())
+            {
+                fs.CopyTo(ms);
+                return ms.ToArray();
+            }
+        }
+
         private static byte[] BuildBackupZipUnlocked()
         {
             Directory.CreateDirectory(NotesDir);
             Dictionary<string, byte[]> entries = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+
+            string exePath = null;
+            try
+            {
+                exePath = Assembly.GetExecutingAssembly().Location;
+            }
+            catch
+            {
+            }
+
+            if (string.IsNullOrEmpty(exePath) || !File.Exists(exePath))
+            {
+                exePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "START.exe");
+            }
+
+            if (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+            {
+                try
+                {
+                    entries["START.exe"] = ReadFileSharedBytes(exePath);
+                }
+                catch
+                {
+                }
+            }
 
             string[] mdFiles = Directory.GetFiles(NotesDir, "*.md", SearchOption.TopDirectoryOnly);
             foreach (string f in mdFiles)
@@ -1623,7 +1658,7 @@ namespace PustakaCatatan
                 return;
             }
 
-            // Export full Catatan/ + assets/ backup as ZIP
+            // Export full START.exe + Catatan/ + assets/ backup as ZIP
             if (req.Method == "GET" && req.Path == "/api/export/zip")
             {
                 byte[] zipBytes;

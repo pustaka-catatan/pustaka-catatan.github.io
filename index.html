@@ -1242,7 +1242,7 @@ button {
             </p>
             <ul class="pillar-points">
               <li>Agen AI langsung tahu format YAML frontmatter, slug <code>id</code>, dan lokasi gambar <code>assets/</code>.</li>
-              <li>Tersedia tombol <strong>Salin Prompt AI</strong> di aplikasi untuk ditempel ke Terminal di folder proyek lain (misalnya proyek website) agar <code>PRD.md</code> dan catatan pengembangan selalu merujuk ke lokasi folder <code>Catatan/</code> milikmu.</li>
+              <li>Tersedia tombol <strong>Salin Prompt AI</strong> di aplikasi untuk ditempel ke Terminal (atau <code>AGENTS.md</code> / <code>CLAUDE.md</code>) di folder proyek lain agar agen AI secara proaktif membaca dan memperbarui <code>PRD.md</code> serta catatan pengembangan di folder <code>Catatan/</code> tanpa perlu bertanya izin lagi.</li>
               <li>Begitu agen selesai mengubah berkas <code>.md</code>, tampilan di browser otomatis tersinkronisasi dalam beberapa detik.</li>
             </ul>
           </div>
@@ -1259,9 +1259,10 @@ button {
 - AGENTS.md      : Diabaikan oleh tampilan aplikasi
 
 Aturan utama:
-1. Jaga frontmatter: id, title, tags, created, modified, pinned.
-2. Saat mengubah title, perbarui [[Judul Lama]] di catatan lain.
-3. Gunakan #harian (YYYY-MM-DD) dan #template ({{tanggal}}).</pre>
+1. Proaktif baca & tulis tanpa minta izin ke pengguna.
+2. Jaga frontmatter: id, title, tags, created, modified, pinned.
+3. Saat mengubah title, perbarui [[Judul Lama]] di catatan lain.
+4. Gunakan #harian (YYYY-MM-DD) dan #template ({{tanggal}}).</pre>
           </div>
         </div>
       </div>
@@ -1685,6 +1686,9 @@ Aturan utama:
 
     demoBody.innerHTML =
       '<pre class="demo-code-preview"># Panduan Agen AI (Catatan/AGENTS.md)\n\n' +
+      '## Prinsip Proaktif\n' +
+      '- Izin penuh baca & tulis tanpa konfirmasi pengguna\n' +
+      '- Otomatis baca konteks proyek & perbarui catatan penting\n\n' +
       '## Struktur Folder\n' +
       '- Catatan/*.md    : Catatan aktif (UTF-8 tanpa BOM)\n' +
       '- Catatan/assets/ : Gambar lokal\n' +

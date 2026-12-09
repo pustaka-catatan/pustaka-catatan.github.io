@@ -1960,7 +1960,7 @@ mark.search-hit {
 
     <div class="sidebar-footer">
       <div class="sidebar-footer-ai">
-        <button type="button" id="copyAiPromptBtn" title="Salin prompt untuk ditempel ke Terminal / Agen AI di folder proyek lain">Salin Prompt AI</button>
+        <button type="button" id="copyAiPromptBtn" title="Salin prompt agar agen AI di proyek lain proaktif membaca dan menulis folder Catatan tanpa perlu minta izin">Salin Prompt AI</button>
         <button type="button" id="previewAiPromptBtn" title="Lihat isi prompt agen AI">Lihat</button>
       </div>
       <div class="sidebar-footer-row">
@@ -2172,12 +2172,14 @@ mark.search-hit {
     var sep = folder.indexOf('\\') !== -1 ? '\\' : '/';
     var agentsPath = folder.replace(/[\\/]+$/, '') + sep + 'AGENTS.md';
     return (
-      'Untuk seluruh catatan pengembangan proyek ini (termasuk PRD.md, spesifikasi, rencana arsitektur, catatan progres, daftar tugas, ide, dan dokumentasi kerja lainnya), gunakan folder Pustaka Catatan berikut sebagai lokasi rujukan dan penyimpanan catatan:\n\n' +
-      'Lokasi folder Catatan: ' + folder + '\n\n' +
-      'Aturan wajib:\n' +
-      '1. Baca terlebih dahulu berkas `' + agentsPath + '` sebelum membaca, membuat, atau mengubah catatan apa pun agar format YAML frontmatter, penamaan berkas, tautan `[[wiki-link]]`, gambar `assets/`, dan tempat sampah `.trash/` sesuai dengan aturan aplikasi Pustaka Catatan.\n' +
-      '2. Bila perlu membaca PRD, rencana, atau catatan pengembangan proyek ini, cari dan baca dari `' + folder + '`.\n' +
-      '3. Setiap kali membuat atau memperbarui catatan pengembangan proyek, simpan sebagai berkas `.md` di `' + folder + '` dengan tag proyek yang relevan (jangan menumpuk berkas catatan terpisah di folder proyek kerja ini kecuali memang diminta khusus seperti `README.md` repositori).'
+      'Hubungkan proyek ini dengan folder **Pustaka Catatan** berikut sebagai memori kerja, rujukan utama, dan tempat penyimpanan seluruh catatan pengembangan proyek (PRD, spesifikasi, rencana arsitektur, catatan progres, daftar tugas, temuan bug, ide, dan dokumentasi kerja lainnya):\n\n' +
+      'Lokasi folder Catatan: ' + folder + '\n' +
+      'Panduan format wajib: ' + agentsPath + '\n\n' +
+      'Aturan wajib (mode proaktif & otonom):\n' +
+      '1. **Izin Penuh Tanpa Konfirmasi**: Kamu sudah diberi izin permanen untuk membaca, membuat, dan memperbarui berkas di `' + folder + '`. **Jangan pernah bertanya atau meminta konfirmasi ke pengguna** apakah perlu membaca atau menulis ke folder Catatan — langsung eksekusi secara otomatis (konfirmasi hanya diperlukan untuk hapus permanen di luar `.trash/`).\n' +
+      '2. **Baca Panduan & Konteks Secara Proaktif**: Di awal sesi, saat menerima tugas baru, atau sebelum merancang perubahan, langsung baca `' + agentsPath + '` (jika belum dibaca di sesi ini) lalu periksa dan baca catatan terkait proyek ini di `' + folder + '` agar keputusanmu selalu selaras dengan PRD, rencana, dan progres terbaru.\n' +
+      '3. **Tulis & Perbarui Secara Proaktif**: Tanpa menunggu disuruh mencatat, langsung buat atau perbarui catatan di `' + folder + '` setiap kali ada perubahan penting (keputusan arsitektur/teknis, pembaruan PRD/spesifikasi, fitur atau milestone yang selesai, perubahan daftar tugas `- [ ]`/`- [x]`, solusi bug penting, atau ide tindak lanjut). Utamakan memperbarui catatan proyek yang sudah ada daripada membuat duplikat, gunakan tag proyek yang konsisten serta tautan `[[wiki-link]]`, dan ikuti format di `' + agentsPath + '`.\n' +
+      '4. **Jaga Kebersihan Folder Proyek**: Jangan menumpuk berkas catatan kerja (seperti `PRD.md`, `TODO.md`, `NOTES.md`) di folder kode proyek ini kecuali berkas standar repositori seperti `README.md` atau jika diminta khusus. Cukup sebutkan secara singkat di akhir jawabanmu catatan mana yang baru dibaca atau diperbarui.'
     );
   }
 
@@ -2192,7 +2194,7 @@ mark.search-hit {
     var promptText = buildAiTerminalPrompt();
     openModal(
       'Prompt untuk Terminal / Agen AI',
-      '<p>Tempel prompt ini ke Terminal saat kamu membuka agen AI di folder proyek lain agar semua catatan (seperti <code>PRD.md</code> dan catatan pengembangan) merujuk ke folder Catatan aplikasi ini:</p>' +
+      '<p>Tempel prompt ini ke Terminal (atau ke <code>AGENTS.md</code> / <code>CLAUDE.md</code>) di folder proyek lain agar agen AI secara proaktif membaca dan memperbarui catatan di folder Catatan aplikasi ini tanpa perlu bertanya izin lagi:</p>' +
       '<pre class="prompt-preview-box">' + escapeHtml(promptText) + '</pre>',
       [
         { label: 'Tutup', cls: 'btn-secondary', onClick: closeModal },

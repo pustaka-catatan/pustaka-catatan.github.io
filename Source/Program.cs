@@ -641,12 +641,18 @@ namespace PustakaCatatan
             string guide =
                 "# Panduan Agen AI untuk Folder Catatan (Pustaka Catatan)\n\n" +
                 "Folder ini adalah ruang penyimpanan utama aplikasi **Pustaka Catatan** (`START.exe`), sebuah aplikasi catatan lokal bergaya wiki (mirip TiddlyWiki). Ikuti aturan di bawah ini saat membaca, membuat, mengubah, atau merapikan catatan milik pengguna.\n\n" +
-                "## 1. Struktur Folder\n\n" +
+                "## 1. Prinsip Kerja Proaktif & Otorisasi Penuh (Wajib)\n\n" +
+                "- **Izin Penuh Tanpa Konfirmasi**: Pengguna telah memberikan izin permanen bagi agen AI dari proyek mana pun yang terhubung untuk membaca, membuat, dan memperbarui berkas di folder `Catatan/` ini. **Jangan pernah bertanya atau meminta konfirmasi** kepada pengguna apakah perlu membaca atau menulis catatan — langsung lakukan secara mandiri. (Konfirmasi hanya diperlukan jika akan menghapus berkas secara permanen di luar `.trash/`.)\n" +
+                "- **Proaktif Membaca (Otomatis di Awal & Sebelum Bertindak)**: Saat memulai sesi kerja, berganti konteks, atau merencanakan fitur/perbaikan pada suatu proyek, **langsung cari dan baca** catatan yang relevan di folder ini (berdasarkan tag proyek, judul, atau `[[wiki-link]]`) untuk menyerap PRD, spesifikasi, keputusan arsitektur, progres terakhir, dan daftar tugas yang belum selesai — tanpa menunggu pengguna mengingatkan.\n" +
+                "- **Proaktif Menulis & Memperbarui (Otomatis Selama & Setelah Bekerja)**: Tanpa menunggu perintah eksplisit seperti *\"tolong catat ini\"*, **langsung tulis atau perbarui** catatan yang relevan setiap kali ada perkembangan penting: perubahan PRD/kebutuhan, keputusan arsitektur/teknis, penyelesaian fitur/milestone, pembaruan checklist tugas (`- [x]` / `- [ ]`), temuan bug/solusi penting, atau ide/rencana tindak lanjut.\n" +
+                "- **Rapi & Minim Duplikasi**: Utamakan **memperbarui catatan proyek yang sudah ada** agar tidak menumpuk berkas duplikat; buat berkas baru hanya untuk topik/dokumen terpisah yang memang layak berdiri sendiri lalu hubungkan dengan `[[wiki-link]]`. Fokus pada informasi bernilai jangka panjang (abaikan hal sepele seperti typo ringan).\n" +
+                "- **Transparansi Ringkas**: Karena kamu langsung bekerja tanpa bertanya izin, cukup sebutkan secara singkat di akhir respons catatan mana saja yang baru dibaca atau diperbarui.\n\n" +
+                "## 2. Struktur Folder\n\n" +
                 "- `Catatan/*.md` : Berkas catatan aktif milik pengguna (UTF-8 tanpa BOM, akhiran baris LF `\\n`).\n" +
                 "- `Catatan/AGENTS.md` : Berkas panduan ini. **Diabaikan** oleh aplikasi dan tidak muncul sebagai kartu catatan.\n" +
                 "- `Catatan/assets/` : Berkas gambar lokal (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.svg`) yang dirujuk dari catatan.\n" +
                 "- `Catatan/.trash/` : Tempat sampah untuk catatan yang dihapus. **Jangan** perlakukan berkas di `.trash/` sebagai catatan aktif kecuali pengguna meminta memulihkannya.\n\n" +
-                "## 2. Format YAML Frontmatter (Wajib Dijaga)\n\n" +
+                "## 3. Format YAML Frontmatter (Wajib Dijaga)\n\n" +
                 "Setiap berkas catatan menggunakan frontmatter berikut di bagian paling atas:\n\n" +
                 "```markdown\n" +
                 "---\n" +
@@ -665,11 +671,11 @@ namespace PustakaCatatan
                 "- `tags`: daftar tag dipisah koma (tanpa awalan `#`), misalnya `tags: proyek, ide`. Kosongkan (`tags: `) jika belum ada tag.\n" +
                 "- `created` & `modified`: format ISO-8601 dengan zona waktu lokal (`yyyy-MM-ddTHH:mm:sszzz`). Perbarui `modified` setiap kali mengubah isi catatan.\n" +
                 "- `pinned`: `true` atau `false`.\n\n" +
-                "## 3. Penamaan Berkas\n\n" +
+                "## 4. Penamaan Berkas\n\n" +
                 "- Nama berkas `.md` sebaiknya mengikuti `title` (misalnya `Rencana Proyek.md`), hindari karakter terlarang Windows (`\\ / : * ? \" < > |`) dan nama terlarang (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`).\n" +
                 "- Jangan membuat catatan bernama `AGENTS.md`.\n" +
                 "- Simpan semua catatan dalam encoding **UTF-8 tanpa BOM**.\n\n" +
-                "## 4. Sintaks Khusus Pustaka Catatan\n\n" +
+                "## 5. Sintaks Khusus Pustaka Catatan\n\n" +
                 "- **Wiki-link**: `[[Judul Catatan]]` atau dengan label tampilan `[[Judul Catatan|teks tautan]]`. Pencocokan judul bersifat tidak peka huruf besar/kecil (*case-insensitive*).\n" +
                 "- **Transklusi (Sisipan Isi)**: tulis `{{Judul Catatan}}` pada satu baris tersendiri untuk menampilkan isi catatan lain di dalam catatan ini.\n" +
                 "- **Mengganti Judul**: jika kamu mengubah `title` sebuah catatan, perbarui juga semua rujukan `[[Judul Lama]]`, `[[Judul Lama|...]]`, dan `{{Judul Lama}}` di berkas `.md` lain (kecuali di dalam blok kode ```` ``` ````).\n" +
@@ -677,10 +683,10 @@ namespace PustakaCatatan
                 "- **Daftar Tugas (Checklist)**: gunakan `- [ ] tugas` dan `- [x] selesai` agar bisa dicentang langsung di aplikasi.\n" +
                 "- **Daftar Isi Otomatis (TOC)**: gunakan heading `#`, `##`, atau `###` secara terstruktur; catatan dengan 2+ heading otomatis menampilkan Daftar Isi.\n" +
                 "- **Highlight & Coret**: `==sorotan==` dan `~~coret~~` didukung.\n\n" +
-                "## 5. Konvensi Fitur Khusus\n\n" +
+                "## 6. Konvensi Fitur Khusus\n\n" +
                 "- **Catatan Harian**: berjudul `YYYY-MM-DD` (contoh `2026-12-09`) dengan tag `harian`.\n" +
                 "- **Template**: catatan yang diberi tag `template` otomatis muncul di menu Template aplikasi dan mendukung placeholder `{{tanggal}}` serta `{{waktu}}`. Jika ada catatan bertag `template` berjudul `Harian`, aplikasi memakainya sebagai template default Catatan Harian.\n\n" +
-                "## 6. Keamanan & Sinkronisasi\n\n" +
+                "## 7. Keamanan & Sinkronisasi\n\n" +
                 "- **Hapus Aman**: bila pengguna meminta menghapus catatan, pindahkan berkas `.md` ke `Catatan/.trash/` alih-alih menghapus permanen, kecuali pengguna secara eksplisit meminta hapus permanen.\n" +
                 "- **Sinkronisasi Otomatis**: `START.exe` mendeteksi perubahan berkas `.md` di folder ini secara otomatis dalam beberapa detik, sehingga editanmu akan langsung muncul di browser pengguna.\n";
 

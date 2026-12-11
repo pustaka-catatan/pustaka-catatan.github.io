@@ -1,0 +1,25 @@
+{
+  "name": "pustaka-catatan",
+  "version": "1.0.0",
+  "description": "Aplikasi catatan lokal bergaya wiki untuk Windows, Linux, macOS, dan Termux",
+  "main": "start.js",
+  "bin": {
+    "pustaka-catatan": "start.js"
+  },
+  "scripts": {
+    "start": "node start.js",
+    "check": "node --check start.js"
+  },
+  "keywords": ["notes", "markdown", "wiki", "termux", "local-first"],
+  "author": "Pustaka Catatan",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "start.js",
+    "Source/index.html",
+    "README.md",
+    "LICENSE"
+  ]
+}

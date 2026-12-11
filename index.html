@@ -905,6 +905,9 @@ button {
 }
 
 /* Footer */
+.node-install-guide { margin: 1.25rem 0; padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); display: grid; gap: .45rem; max-width: 760px; }
+.node-install-guide code { display: inline-block; width: fit-content; padding: .45rem .65rem; border-radius: 6px; background: var(--code-bg); color: var(--accent); }
+.node-install-guide small { color: var(--text-muted); }
 .site-footer {
   border-top: 1px solid var(--border);
   padding: 28px 0 36px;
@@ -1515,6 +1518,12 @@ Aturan utama:
       <span>Dukung developer (GoPay / DANA):</span>
       <code>0815-4514-3654</code>
       <button type="button" class="copy-btn" id="copySupportBtn">Salin</button>
+    </div>
+    <div class="node-install-guide">
+      <strong>Bukan pengguna Windows?</strong>
+      <span>Jalankan versi Node.js di Linux, macOS, Android/Termux, atau perangkat lain yang mendukung Node.js:</span>
+      <code>npm install -g pustaka-catatan</code><br><code>pustaka-catatan</code>
+      <small>Setelah terinstal secara global, jalankan perintah <code>pustaka-catatan</code>. Node.js 18 atau lebih baru diperlukan. Catatan tersimpan lokal di folder <code>Catatan/</code>.</small>
     </div>
     <div class="footer-links">
       <a href="./START.exe" download="START.exe">Download</a>

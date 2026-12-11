@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+/* Pustaka Catatan untuk Linux/Termux/macOS. Jalankan: node start.js [--dir folder] [--port 0] */
+'use strict';
+const fs=require('fs'), path=require('path'), http=require('http'), crypto=require('crypto'), {exec}=require('child_process');
+const root=process.cwd(); let dir=root, port=0, noBrowser=false;
+for(let i=2;i<process.argv.length;i++){if(process.argv[i]=='--dir')dir=path.resolve(process.argv[++i]);else if(process.argv[i]=='--port')port=+process.argv[++i];else if(process.argv[i]=='--no-browser')noBrowser=true}
+const notes=path.join(dir,'Catatan'), trash=path.join(notes,'.trash'), assets=path.join(notes,'assets');
+for(const d of [notes,trash,assets])fs.mkdirSync(d,{recursive:true});
+const index=fs.readFileSync(path.join(__dirname,'Source','index.html'));
+const safe=s=>typeof s==='string'&&!s.includes('/')&&!s.includes('\\')&&!s.includes('..');
+function slug(s){return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'catatan'}
+function parse(file){let raw=fs.readFileSync(file,'utf8'), n={filename:path.basename(file),title:path.basename(file,'.md'),id:slug(path.basename(file,'.md')),tags:[],pinned:false,created:new Date(fs.statSync(file).birthtime).toISOString(),modified:new Date(fs.statSync(file).mtime).toISOString(),body:raw};let m=raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);if(m){m[1].split('\n').forEach(x=>{let i=x.indexOf(':');if(i<1)return;let k=x.slice(0,i).trim(),v=x.slice(i+1).trim();if(k==='tags')n.tags=v.split(',').map(x=>x.trim()).filter(Boolean);else if(k==='pinned')n.pinned=v==='true';else if(k in n)n[k]=v.replace(/^['"]|['"]$/g,'')});n.body=m[2]}return n}
+function all(){return fs.readdirSync(notes).filter(x=>x.endsWith('.md')&&x!=='AGENTS.md').map(x=>parse(path.join(notes,x)))}
+function format(n){return `---\nid: ${n.id}\ntitle: ${n.title}\ntags: ${(n.tags||[]).join(', ')}\ncreated: ${n.created||new Date().toISOString()}\nmodified: ${n.modified||new Date().toISOString()}\npinned: ${!!n.pinned}\n---\n\n${n.body||''}`}
+function save(n,old){let filename=n.filename||(`${slug(n.title)}.md`);if(old&&old!==filename&&fs.existsSync(path.join(notes,old)))fs.renameSync(path.join(notes,old),path.join(notes,filename));n.filename=filename;fs.writeFileSync(path.join(notes,filename),format(n));return n}
+function json(res,code,data){let b=Buffer.from(JSON.stringify(data));res.writeHead(code,{'Content-Type':'application/json','Content-Length':b.length});res.end(b)}
+function body(req,res,cb){let s='';req.on('data',x=>{if(s.length<20*1024*1024)s+=x});req.on('end',()=>{try{cb(s?JSON.parse(s):{})}catch(e){json(res,400,{error:'JSON tidak valid'})}})}
+function renameLinks(oldTitle,newTitle){let count=0;for(const n of all()){let old=n.body; n.body=n.body.replace(new RegExp('\\\\[\\\\['+oldTitle.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')+'(\\\\|[^\\\\]]+)?\\\\]\\\\]','gi'),'[['+newTitle+'$1]]').replace(new RegExp('\\\\{\\\\{'+oldTitle.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')+'\\\\}\\\\}','gi'),'{{'+newTitle+'}}');if(n.body!==old){n.modified=new Date().toISOString();save(n,n.filename);count++}}return count}
+function zipStore(entries){let out=[];for(const e of entries){let b=Buffer.isBuffer(e.data)?e.data:Buffer.from(e.data);let name=Buffer.from(e.name);let h=Buffer.alloc(30);h.writeUInt32LE(0x04034b50,0);h.writeUInt16LE(20,4);h.writeUInt16LE(0x800,6);h.writeUInt16LE(0,8);h.writeUInt32LE(0,10);h.writeUInt32LE(0,14);h.writeUInt32LE(0,18);h.writeUInt32LE(b.length,22);h.writeUInt32LE(b.length,26);h.writeUInt16LE(name.length,28);out.push(h,name,b)}return Buffer.concat(out)}
+function route(req,res){let u=new URL(req.url,'http://localhost'), p=decodeURIComponent(u.pathname);
+ if(req.method==='GET'&&(p==='/'||p==='/index.html'))return res.writeHead(200,{'Content-Type':'text/html'}),res.end(index);
+ if(req.method==='GET'&&p.startsWith('/assets/')){let f=path.basename(p);if(!safe(f))return json(res,400,{error:'Nama berkas tidak valid'});let q=path.join(assets,f);if(!fs.existsSync(q))return json(res,404,{error:'Gambar tidak ditemukan'});return res.end(fs.readFileSync(q))}
+ if(p==='/api/notes'&&req.method==='GET')return json(res,200,all());
+ if(p==='/api/notes'&&req.method==='POST')return body(req,res,d=>{let n=save({title:d.title||'Catatan Baru',body:d.body||'',tags:d.tags||[],pinned:!!d.pinned,created:new Date().toISOString(),modified:new Date().toISOString()});json(res,201,n)});
+ if(p.startsWith('/api/notes/')&&(req.method==='PUT'||req.method==='DELETE')){let id=p.slice(11),n=all().find(x=>x.id===id);if(!n)return json(res,404,{error:'Catatan tidak ditemukan'});if(req.method==='DELETE'){fs.mkdirSync(trash,{recursive:true});fs.renameSync(path.join(notes,n.filename),path.join(trash,n.filename));return json(res,200,{ok:true,trashed:true})}return body(req,res,d=>{let oldTitle=n.title;Object.assign(n,{title:d.title||n.title,body:d.body||'',tags:d.tags||[],pinned:!!d.pinned,modified:new Date().toISOString()});let result=save(n,n.filename),updatedLinks=oldTitle===n.title?0:renameLinks(oldTitle,n.title);json(res,200,{note:result,updatedLinks})})}
+ if(p==='/api/assets'&&req.method==='POST')return body(req,res,d=>{let m=(d.data||'').match(/^data:[^;]+;base64,(.+)$/), raw=m?m[1]:d.data;if(!raw)return json(res,400,{error:'Data gambar kosong'});let ext=path.extname(d.filename||'gambar.png').toLowerCase();if(!['.png','.jpg','.jpeg','.gif','.webp','.bmp','.svg'].includes(ext))ext='.png';let name=Date.now()+'-'+slug(path.basename(d.filename||'gambar',ext))+ext;fs.writeFileSync(path.join(assets,name),Buffer.from(raw,'base64'));json(res,201,{ok:true,filename:name,url:'/assets/'+encodeURIComponent(name)})});
+ if(p==='/api/trash'&&req.method==='GET')return json(res,200,fs.readdirSync(trash).filter(x=>x.endsWith('.md')).map(x=>parse(path.join(trash,x))));
+ if(p==='/api/trash/restore'&&req.method==='POST')return body(req,res,d=>{let q=path.join(trash,path.basename(d.filename||''));if(!fs.existsSync(q))return json(res,404,{error:'Berkas tidak ditemukan'});fs.renameSync(q,path.join(notes,path.basename(q)));json(res,200,{ok:true})});
+ if(p==='/api/health')return json(res,200,{ok:true,port,folder:notes,noteCount:all().length,trashCount:fs.readdirSync(trash).filter(x=>x.endsWith('.md')).length});
+ if(p==='/api/open-folder'||p==='/api/shutdown')return json(res,200,{ok:true});
+ json(res,404,{error:'Endpoint tidak ditemukan'});
+}
+const server=http.createServer(route);server.listen(port,'127.0.0.1',()=>{port=server.address().port;console.log(`Pustaka Catatan: http://127.0.0.1:${port}`);if(!noBrowser){let cmd=process.platform==='darwin'?'open':process.platform==='win32'?'start':'termux-open-url';exec(`${cmd} http://127.0.0.1:${port}`)}});

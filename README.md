@@ -2,6 +2,17 @@
 
 Aplikasi catatan lokal bergaya wiki (mirip TiddlyWiki) untuk Windows. Semua catatan disimpan sebagai berkas Markdown (`.md`) di folder `Catatan` yang otomatis dibuat di sebelah `START.exe`.
 
+## Menjalankan di HP/Termux (Node.js)
+
+Versi Windows memakai `START.exe`, sedangkan Android/Termux dapat menjalankan backend Node.js berikut:
+
+```sh
+pkg install nodejs
+node start.js
+```
+
+Buka URL yang tampil di terminal (biasanya `http://127.0.0.1:PORT`). Catatan tetap disimpan di folder `Catatan/`. Gunakan `--no-browser` jika `termux-open-url` belum tersedia, atau `--dir /path/ke/data` untuk menentukan lokasi data.
+
 ## Download
 
 Cukup download **satu file saja** (`START.exe`) untuk langsung menjalankan aplikasinya — tidak perlu instalasi atau file tambahan lain:

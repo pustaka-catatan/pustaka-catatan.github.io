@@ -1,6 +1,6 @@
 {
   "name": "pustaka-catatan",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Aplikasi catatan lokal bergaya wiki untuk Windows, Linux, macOS, dan Termux",
   "main": "start.js",
   "bin": {

@@ -637,6 +637,42 @@ a:focus-visible,
   font-size: 0.94em;
 }
 
+.transclusion-inline {
+  display: block;
+  width: fit-content;
+  min-width: 12em;
+  max-width: 100%;
+  margin: .75em 0;
+  padding: 10px 12px;
+  line-height: 1.45;
+}
+
+.transclusion-inline .transclusion-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 7px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.transclusion-inline .transclusion-content {
+  display: block;
+}
+
+.transclusion-inline .transclusion-content p {
+  display: block;
+  margin: 0;
+}
+
+.transclusion-inline .transclusion-content > :first-child {
+  margin-top: 0;
+}
+
+.transclusion-inline .transclusion-content > :last-child {
+  margin-bottom: 0;
+}
+
 .empty-note-hint {
   color: var(--text-muted);
   font-style: italic;
@@ -2557,13 +2593,17 @@ mark.search-hit {
 
     s = escapeHtml(s);
 
-    // Inline transclusion fallback if placed inside a paragraph
+    // Inline {{...}} also inserts note content; standalone lines use full transclusion box below.
     s = s.replace(/\{\{([^\{\}\n]+?)\}\}/g, function (_, targetRaw) {
       var target = targetRaw.trim();
       var found = state.noteByTitleLower[normalizeTitleKey(target)];
-      if (found) {
-        return '<button type="button" class="wikilink" data-wiki-target="' + escapeHtml(found.title) + '">{{' + escapeHtml(found.title) + '}}</button>';
+      if (found && depth < 3 && !visitedSet[found.id]) {
+        var nextVisited = Object.assign({}, visitedSet);
+        nextVisited[found.id] = true;
+        var inserted = renderMarkdown(found.body, found.id, depth + 1, nextVisited).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
+        return '<div class="transclusion-box transclusion-inline"><div class="transclusion-head"><span>Sisipan dari catatan</span><button type="button" class="wikilink" data-wiki-target="' + escapeHtml(found.title) + '">' + escapeHtml(found.title) + '</button></div><div class="transclusion-content">' + inserted + '</div></div>';
       }
+      if (found) return '<span class="transclusion-box"><span class="transclusion-head">Sisipan melingkar: ' + escapeHtml(found.title) + '</span></span>';
       return '<button type="button" class="wikilink is-missing" data-wiki-target="' + escapeHtml(target) + '">{{' + escapeHtml(target) + '}}</button>';
     });
 

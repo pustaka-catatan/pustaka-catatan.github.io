@@ -73,12 +73,25 @@ function body(req,res,cb){const chunks=[];let s=0;req.on('data',d=>{s+=d.length;
 function safeSeg(s){return typeof s==='string'&&s.length>0&&!s.includes('..')&&!s.includes('/')&&!s.includes('\\')&&!s.includes(':')}
 function strList(v){if(!v)return[];if(Array.isArray(v))return v.map(x=>String(x).trim().replace(/^#/,'').trim()).filter(Boolean);return parseTags(String(v))}
 function mimeFor(ext){ext=(ext||'').toLowerCase();if(ext==='.png')return'image/png';if(ext==='.jpg'||ext==='.jpeg')return'image/jpeg';if(ext==='.gif')return'image/gif';if(ext==='.webp')return'image/webp';if(ext==='.bmp')return'image/bmp';if(ext==='.svg')return'image/svg+xml';return'application/octet-stream'}
+function saveAsset(d){
+ const raw=String(d.data||''),m=raw.match(/^data:(image\/(?:png|jpeg|gif|webp|bmp|svg\+xml));base64,([A-Za-z0-9+/=\s]+)$/i);
+ if(!m)throw new Error('Data gambar tidak valid.');
+ const data=Buffer.from(m[2].replace(/\s/g,''),'base64');if(!data.length||data.length>10*1024*1024)throw new Error('Ukuran gambar tidak valid atau melebihi 10 MB.');
+ let name=path.basename(String(d.filename||'gambar'));name=name.replace(/[^a-zA-Z0-9._-]/g,'-').replace(/-+/g,'-');
+ const ext=path.extname(name).toLowerCase(),allowed={'.png':1,'.jpg':1,'.jpeg':1,'.gif':1,'.webp':1,'.bmp':1,'.svg':1};
+ if(!allowed[ext])name='gambar.'+(m[1].toLowerCase()==='image/jpeg'?'jpg':m[1].split('/')[1].replace('+xml',''));
+ if(!name||name==='.'||name==='..')name='gambar.png';
+ fs.mkdirSync(assets,{recursive:true});const parsed=path.parse(name);let target=name,n=2;while(fs.existsSync(path.join(assets,target))){target=parsed.name+'-'+n+++parsed.ext}
+ fs.writeFileSync(path.join(assets,target),data);return {filename:target,url:'/assets/'+encodeURIComponent(target)}
+}
 function route(req,res){const u=new URL(req.url,'http://127.0.0.1'),p=decodeURIComponent(u.pathname);
  if(req.method==='GET'&&(p==='/'||p==='/index.html'))return res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'}),res.end(index);
  if(req.method==='GET'&&p.startsWith('/assets/')){const f=path.basename(p);if(!safeSeg(f))return badRequest(res,'Nama berkas tidak valid.');const q=path.join(assets,f);if(!fs.existsSync(q))return notFound(res,'Gambar tidak ditemukan.');
-  const head={'Content-Type':mimeFor(path.extname(f)),'Content-Security-Policy':path.extname(f).toLowerCase()==='.svg'?'sandbox':undefined};
+  const head={'Content-Type':mimeFor(path.extname(f))};
+  if(path.extname(f).toLowerCase()==='.svg')head['Content-Security-Policy']='sandbox';
   return res.writeHead(200,head),res.end(fs.readFileSync(q))}
  if(req.method==='GET'&&p==='/api/notes')return json(res,200,all());
+ if(req.method==='POST'&&p==='/api/assets')return body(req,res,d=>{try{json(res,201,saveAsset(d))}catch(e){badRequest(res,e.message)}});
  if(req.method==='POST'&&p==='/api/notes')return body(req,res,d=>{let title=String(d.title==null?'':d.title).trim()||'Catatan Baru';
   const now=toLocalIso(new Date());const used=new Set(all().map(n=>n.id.toLowerCase()));
   const n=save({id:uniqueId(title,used),title,body:d.body==null?'':String(d.body),tags:strList(d.tags),pinned:!!d.pinned,created:now,modified:now},null);
